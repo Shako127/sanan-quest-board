@@ -1,0 +1,2172 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sanan Relief Quest Board</title>
+    <script src="https://www.gstatic.com/firebasejs/10.12.0/firebase-app-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/10.12.0/firebase-database-compat.js"></script>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        html, body {
+            width: 100%;
+            height: 100%;
+            overflow: hidden;
+        }
+
+        body {
+            background: #1a1a2e;
+            color: #e0e0e0;
+            font-family: 'Segoe UI', system-ui, sans-serif;
+            line-height: 1.6;
+        }
+
+        .container {
+            display: flex;
+            flex-direction: column;
+            height: 100vh;
+            overflow: hidden;
+        }
+
+        header {
+            background: linear-gradient(135deg, #16213e 0%, #1e2a4a 100%);
+            padding: 20px;
+            border-bottom: 2px solid #2B9EB3;
+            flex-shrink: 0;
+        }
+
+        .header-top {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+        }
+
+        .header-title {
+            flex: 1;
+        }
+
+        .header-title h1 {
+            font-size: 32px;
+            font-weight: 700;
+            background: linear-gradient(90deg, #2B9EB3, #C8A84C);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            margin-bottom: 4px;
+        }
+
+        .header-title p {
+            font-size: 12px;
+            letter-spacing: 8px;
+            color: #C8A84C;
+            font-weight: 600;
+        }
+
+        .team-xp {
+            text-align: center;
+            padding: 0 20px;
+            border-left: 1px solid #2B9EB3;
+            border-right: 1px solid #2B9EB3;
+        }
+
+        .team-xp-value {
+            font-size: 36px;
+            font-weight: 700;
+            color: #C8A84C;
+            line-height: 1;
+        }
+
+        .team-xp-label {
+            font-size: 11px;
+            color: #999;
+            margin-top: 4px;
+            letter-spacing: 1px;
+        }
+
+        .player-status {
+            text-align: right;
+        }
+
+        .player-status-label {
+            font-size: 11px;
+            color: #999;
+            margin-bottom: 4px;
+            letter-spacing: 1px;
+        }
+
+        .player-status-name {
+            font-size: 14px;
+            font-weight: 600;
+            color: #e0e0e0;
+        }
+
+        .founder-avatars {
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+
+        .avatar-btn {
+            position: relative;
+            width: 50px;
+            height: 50px;
+            border-radius: 8px;
+            border: 2px solid transparent;
+            font-size: 24px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 600;
+        }
+
+        .avatar-btn.yousuf {
+            background: rgba(43, 158, 179, 0.2);
+            border-color: #2B9EB3;
+        }
+
+        .avatar-btn.yousuf:hover {
+            background: rgba(43, 158, 179, 0.35);
+            transform: scale(1.05);
+        }
+
+        .avatar-btn.kartik {
+            background: rgba(200, 168, 76, 0.2);
+            border-color: #C8A84C;
+        }
+
+        .avatar-btn.kartik:hover {
+            background: rgba(200, 168, 76, 0.35);
+            transform: scale(1.05);
+        }
+
+        .avatar-btn.breeze {
+            background: rgba(58, 125, 68, 0.2);
+            border-color: #3A7D44;
+        }
+
+        .avatar-btn.breeze:hover {
+            background: rgba(58, 125, 68, 0.35);
+            transform: scale(1.05);
+        }
+
+        .avatar-btn.gaurav {
+            background: rgba(212, 131, 43, 0.2);
+            border-color: #D4832B;
+        }
+
+        .avatar-btn.gaurav:hover {
+            background: rgba(212, 131, 43, 0.35);
+            transform: scale(1.05);
+        }
+
+        .avatar-btn.nidhi {
+            background: rgba(155, 89, 182, 0.2);
+            border-color: #9b59b6;
+        }
+
+        .avatar-btn.nidhi:hover {
+            background: rgba(155, 89, 182, 0.35);
+            transform: scale(1.05);
+        }
+
+        .avatar-btn.selected {
+            border-color: #fff;
+            box-shadow: 0 0 12px currentColor, inset 0 0 12px rgba(255, 255, 255, 0.1);
+            transform: scale(1.1);
+        }
+
+        .online-indicator {
+            position: absolute;
+            bottom: 2px;
+            right: 2px;
+            width: 14px;
+            height: 14px;
+            border-radius: 50%;
+            background: #888;
+            border: 2px solid #1e2a4a;
+            transition: background 0.3s ease;
+        }
+
+        .online-indicator.online {
+            background: #3A7D44;
+            box-shadow: 0 0 8px #3A7D44;
+        }
+
+        .tabs {
+            display: flex;
+            gap: 2px;
+            padding: 0 20px;
+            background: #1a1a2e;
+            border-bottom: 1px solid #16213e;
+            flex-shrink: 0;
+            overflow-x: auto;
+        }
+
+        .tab {
+            padding: 12px 16px;
+            background: transparent;
+            border: none;
+            color: #999;
+            cursor: pointer;
+            font-size: 13px;
+            font-weight: 600;
+            border-bottom: 2px solid transparent;
+            transition: all 0.3s ease;
+            white-space: nowrap;
+            letter-spacing: 0.5px;
+        }
+
+        .tab:hover {
+            color: #2B9EB3;
+        }
+
+        .tab.active {
+            color: #2B9EB3;
+            border-bottom-color: #2B9EB3;
+        }
+
+        .content {
+            flex: 1;
+            overflow-y: auto;
+            padding: 20px;
+            background: #1a1a2e;
+        }
+
+        .tab-pane {
+            display: none;
+            animation: fadeIn 0.3s ease;
+        }
+
+        .tab-pane.active {
+            display: block;
+        }
+
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+                transform: translateY(10px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .week-selector {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 20px;
+            flex-wrap: wrap;
+        }
+
+        .week-btn {
+            padding: 8px 16px;
+            background: rgba(43, 158, 179, 0.2);
+            border: 2px solid #2B9EB3;
+            color: #2B9EB3;
+            border-radius: 6px;
+            cursor: pointer;
+            font-weight: 600;
+            font-size: 13px;
+            transition: all 0.3s ease;
+        }
+
+        .week-btn:hover {
+            background: rgba(43, 158, 179, 0.35);
+        }
+
+        .week-btn.active {
+            background: #2B9EB3;
+            color: #1a1a2e;
+        }
+
+        .week-container {
+            display: none;
+        }
+
+        .week-container.active {
+            display: block;
+        }
+
+        .week-header {
+            background: linear-gradient(90deg, rgba(43, 158, 179, 0.1), transparent);
+            padding: 16px;
+            border-left: 4px solid #2B9EB3;
+            margin-bottom: 20px;
+            border-radius: 4px;
+        }
+
+        .week-title {
+            font-size: 20px;
+            font-weight: 700;
+            color: #e0e0e0;
+            margin-bottom: 4px;
+        }
+
+        .week-subtitle {
+            font-size: 13px;
+            color: #2B9EB3;
+            font-style: italic;
+        }
+
+        .week-progress {
+            margin-top: 12px;
+            font-size: 12px;
+            color: #999;
+        }
+
+        .progress-bar {
+            width: 100%;
+            height: 8px;
+            background: #16213e;
+            border-radius: 4px;
+            margin-top: 8px;
+            overflow: hidden;
+        }
+
+        .progress-bar-fill {
+            height: 100%;
+            background: linear-gradient(90deg, #2B9EB3, #C8A84C);
+            transition: width 0.3s ease;
+            border-radius: 4px;
+        }
+
+        .quest-section {
+            margin-bottom: 20px;
+        }
+
+        .quest-section-title {
+            font-size: 14px;
+            font-weight: 700;
+            color: #C8A84C;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            margin-bottom: 12px;
+            padding-left: 8px;
+            border-left: 3px solid #C8A84C;
+        }
+
+        .quests-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+            gap: 12px;
+            margin-bottom: 20px;
+        }
+
+        .quest-card {
+            background: #1e2a4a;
+            border: 1px solid #16213e;
+            border-radius: 8px;
+            padding: 16px;
+            transition: all 0.3s ease;
+            position: relative;
+        }
+
+        .quest-card:hover {
+            border-color: #2B9EB3;
+            background: #253855;
+        }
+
+        .quest-card.completed {
+            background: rgba(58, 125, 68, 0.15);
+            border-color: #3A7D44;
+        }
+
+        .quest-header {
+            display: flex;
+            align-items: flex-start;
+            gap: 12px;
+            margin-bottom: 12px;
+        }
+
+        .quest-checkbox {
+            width: 24px;
+            height: 24px;
+            margin-top: 2px;
+            cursor: pointer;
+            flex-shrink: 0;
+        }
+
+        .quest-info {
+            flex: 1;
+        }
+
+        .quest-badges {
+            display: flex;
+            gap: 6px;
+            margin-bottom: 8px;
+            flex-wrap: wrap;
+        }
+
+        .badge {
+            font-size: 10px;
+            font-weight: 700;
+            padding: 4px 8px;
+            border-radius: 4px;
+            letter-spacing: 0.5px;
+        }
+
+        .badge-main {
+            background: linear-gradient(135deg, #2B9EB3, #1a9a9e);
+            color: #fff;
+        }
+
+        .badge-side {
+            background: #666;
+            color: #e0e0e0;
+        }
+
+        .badge-xp {
+            background: rgba(200, 168, 76, 0.3);
+            color: #C8A84C;
+        }
+
+        .quest-title {
+            font-size: 14px;
+            font-weight: 700;
+            color: #fff;
+            margin-bottom: 8px;
+        }
+
+        .quest-meta {
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+            font-size: 12px;
+            color: #bbb;
+            margin-bottom: 12px;
+        }
+
+        .meta-item {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .owner-badge {
+            display: inline-block;
+            padding: 2px 8px;
+            border-radius: 3px;
+            font-weight: 600;
+            font-size: 11px;
+        }
+
+        .owner-yousuf {
+            background: rgba(43, 158, 179, 0.3);
+            color: #2B9EB3;
+        }
+
+        .owner-kartik {
+            background: rgba(200, 168, 76, 0.3);
+            color: #C8A84C;
+        }
+
+        .owner-breeze {
+            background: rgba(58, 125, 68, 0.3);
+            color: #3A7D44;
+        }
+
+        .owner-gaurav {
+            background: rgba(212, 131, 43, 0.3);
+            color: #D4832B;
+        }
+
+        .owner-multi {
+            background: rgba(150, 150, 150, 0.3);
+            color: #bbb;
+        }
+
+        .location-tag {
+            display: inline-block;
+            padding: 2px 8px;
+            border-radius: 3px;
+            font-weight: 600;
+            font-size: 11px;
+            background: rgba(212, 131, 43, 0.3);
+            color: #D4832B;
+        }
+
+        .location-tag.remote {
+            background: rgba(43, 158, 179, 0.3);
+            color: #2B9EB3;
+        }
+
+        .quest-why {
+            background: #16213e;
+            padding: 10px;
+            border-radius: 4px;
+            font-size: 12px;
+            color: #ccc;
+            margin-bottom: 12px;
+            border-left: 3px solid #D4832B;
+        }
+
+        .quest-why-label {
+            font-weight: 600;
+            color: #999;
+            margin-bottom: 4px;
+        }
+
+        .completion-status {
+            font-size: 11px;
+            color: #3A7D44;
+            font-weight: 600;
+            margin-top: 12px;
+            padding-top: 12px;
+            border-top: 1px solid rgba(58, 125, 68, 0.3);
+        }
+
+        .premeet-container {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+            gap: 16px;
+        }
+
+        .person-card {
+            background: #1e2a4a;
+            border: 1px solid #16213e;
+            border-radius: 8px;
+            padding: 16px;
+            overflow: hidden;
+        }
+
+        .person-header {
+            font-size: 16px;
+            font-weight: 700;
+            color: #e0e0e0;
+            margin-bottom: 4px;
+            padding-bottom: 12px;
+            border-bottom: 2px solid #2B9EB3;
+        }
+
+        .person-deadline {
+            font-size: 11px;
+            color: #999;
+            margin-bottom: 12px;
+            letter-spacing: 0.5px;
+        }
+
+        .checklist-items {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+
+        .checklist-item {
+            display: flex;
+            align-items: flex-start;
+            gap: 10px;
+            padding: 10px;
+            background: rgba(43, 158, 179, 0.05);
+            border-radius: 4px;
+            transition: all 0.3s ease;
+        }
+
+        .checklist-item.completed {
+            background: rgba(58, 125, 68, 0.15);
+        }
+
+        .checklist-item input[type="checkbox"] {
+            margin-top: 4px;
+            cursor: pointer;
+            flex-shrink: 0;
+        }
+
+        .checklist-label {
+            font-size: 13px;
+            color: #ccc;
+            cursor: pointer;
+            flex: 1;
+            transition: all 0.3s ease;
+        }
+
+        .checklist-item.completed .checklist-label {
+            color: #3A7D44;
+            text-decoration: line-through;
+        }
+
+        .person-progress {
+            margin-top: 16px;
+            padding-top: 12px;
+            border-top: 1px solid #16213e;
+            font-size: 12px;
+            color: #999;
+        }
+
+        .milestone-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 16px;
+            margin-bottom: 20px;
+        }
+
+        .milestone-card {
+            background: #1e2a4a;
+            border: 2px solid #16213e;
+            border-radius: 8px;
+            padding: 20px;
+            text-align: center;
+        }
+
+        .milestone-card.q1 {
+            border-color: #2B9EB3;
+            background: rgba(43, 158, 179, 0.1);
+        }
+
+        .milestone-card.q2 {
+            border-color: #C8A84C;
+            background: rgba(200, 168, 76, 0.1);
+        }
+
+        .milestone-card.q3 {
+            border-color: #3A7D44;
+            background: rgba(58, 125, 68, 0.1);
+        }
+
+        .milestone-card.q4 {
+            border-color: #D4832B;
+            background: rgba(212, 131, 43, 0.1);
+        }
+
+        .milestone-label {
+            font-size: 11px;
+            font-weight: 700;
+            letter-spacing: 1px;
+            margin-bottom: 8px;
+        }
+
+        .milestone-label.q1 {
+            color: #2B9EB3;
+        }
+
+        .milestone-label.q2 {
+            color: #C8A84C;
+        }
+
+        .milestone-label.q3 {
+            color: #3A7D44;
+        }
+
+        .milestone-label.q4 {
+            color: #D4832B;
+        }
+
+        .milestone-title {
+            font-size: 18px;
+            font-weight: 700;
+            margin-bottom: 8px;
+        }
+
+        .milestone-level {
+            font-size: 13px;
+            color: #999;
+            margin-bottom: 12px;
+        }
+
+        .milestone-revenue {
+            font-size: 16px;
+            font-weight: 700;
+            margin-bottom: 12px;
+        }
+
+        .milestone-revenue.q1 {
+            color: #2B9EB3;
+        }
+
+        .milestone-revenue.q2 {
+            color: #C8A84C;
+        }
+
+        .milestone-revenue.q3 {
+            color: #3A7D44;
+        }
+
+        .milestone-revenue.q4 {
+            color: #D4832B;
+        }
+
+        .milestone-progress {
+            margin: 12px 0;
+        }
+
+        .milestone-items {
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+            margin-top: 12px;
+            text-align: left;
+            font-size: 12px;
+            color: #bbb;
+        }
+
+        .milestone-item {
+            padding: 6px;
+            background: rgba(0, 0, 0, 0.3);
+            border-radius: 3px;
+        }
+
+        .vision-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: 16px;
+        }
+
+        .vision-card {
+            background: #1e2a4a;
+            border: 2px solid #16213e;
+            border-radius: 8px;
+            padding: 24px;
+        }
+
+        .vision-card.year1 {
+            border-color: #2B9EB3;
+            background: rgba(43, 158, 179, 0.1);
+        }
+
+        .vision-card.year2 {
+            border-color: #C8A84C;
+            background: rgba(200, 168, 76, 0.1);
+        }
+
+        .vision-card.year3 {
+            border-color: #D4832B;
+            background: rgba(212, 131, 43, 0.1);
+        }
+
+        .vision-year {
+            font-size: 13px;
+            font-weight: 700;
+            letter-spacing: 1px;
+            margin-bottom: 8px;
+        }
+
+        .vision-year.year1 {
+            color: #2B9EB3;
+        }
+
+        .vision-year.year2 {
+            color: #C8A84C;
+        }
+
+        .vision-year.year3 {
+            color: #D4832B;
+        }
+
+        .vision-title {
+            font-size: 20px;
+            font-weight: 700;
+            margin-bottom: 12px;
+        }
+
+        .vision-revenue {
+            font-size: 18px;
+            font-weight: 700;
+            margin-bottom: 12px;
+        }
+
+        .vision-revenue.year1 {
+            color: #2B9EB3;
+        }
+
+        .vision-revenue.year2 {
+            color: #C8A84C;
+        }
+
+        .vision-revenue.year3 {
+            color: #D4832B;
+        }
+
+        .vision-level {
+            font-size: 12px;
+            color: #999;
+            margin-bottom: 16px;
+        }
+
+        .vision-progress {
+            margin-bottom: 16px;
+        }
+
+        .vision-unlocks {
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+        }
+
+        .unlock-chip {
+            background: rgba(0, 0, 0, 0.3);
+            padding: 8px;
+            border-radius: 4px;
+            font-size: 12px;
+            color: #ccc;
+            border-left: 3px solid currentColor;
+        }
+
+        .unlock-chip.year1 {
+            border-left-color: #2B9EB3;
+        }
+
+        .unlock-chip.year2 {
+            border-left-color: #C8A84C;
+        }
+
+        .unlock-chip.year3 {
+            border-left-color: #D4832B;
+        }
+
+        .endgame-box {
+            background: linear-gradient(135deg, rgba(200, 168, 76, 0.2), rgba(200, 168, 76, 0.05));
+            border: 2px solid #C8A84C;
+            border-radius: 8px;
+            padding: 20px;
+            margin-top: 20px;
+            text-align: center;
+        }
+
+        .endgame-label {
+            font-size: 12px;
+            font-weight: 700;
+            letter-spacing: 2px;
+            color: #C8A84C;
+            margin-bottom: 12px;
+        }
+
+        .endgame-text {
+            font-size: 14px;
+            color: #e0e0e0;
+            font-style: italic;
+        }
+
+        .workload-container {
+            background: #1e2a4a;
+            border: 1px solid #16213e;
+            border-radius: 8px;
+            padding: 20px;
+            margin-bottom: 20px;
+        }
+
+        .workload-header {
+            font-size: 14px;
+            font-weight: 700;
+            color: #C8A84C;
+            margin-bottom: 16px;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        .workload-table {
+            width: 100%;
+            margin-bottom: 20px;
+        }
+
+        .workload-row {
+            display: grid;
+            grid-template-columns: 120px 1fr;
+            gap: 16px;
+            padding: 12px 0;
+            border-bottom: 1px solid #16213e;
+            align-items: center;
+        }
+
+        .workload-row:last-child {
+            border-bottom: none;
+        }
+
+        .workload-person {
+            font-weight: 600;
+            color: #e0e0e0;
+            font-size: 13px;
+        }
+
+        .workload-bars {
+            display: flex;
+            gap: 8px;
+            align-items: center;
+        }
+
+        .workload-bar-container {
+            flex: 1;
+            display: flex;
+            gap: 2px;
+        }
+
+        .workload-bar {
+            flex: 1;
+            height: 24px;
+            background: #16213e;
+            border-radius: 4px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 10px;
+            font-weight: 600;
+            color: #999;
+            transition: all 0.3s ease;
+        }
+
+        .workload-bar.yousuf {
+            background: rgba(43, 158, 179, 0.3);
+            color: #2B9EB3;
+            width: calc(6 / 26 * 100%);
+        }
+
+        .workload-bar.kartik {
+            background: rgba(200, 168, 76, 0.3);
+            color: #C8A84C;
+            width: calc(5 / 26 * 100%);
+        }
+
+        .workload-bar.breeze {
+            background: rgba(58, 125, 68, 0.3);
+            color: #3A7D44;
+            width: calc(3 / 26 * 100%);
+        }
+
+        .workload-bar.gaurav {
+            background: rgba(212, 131, 43, 0.3);
+            color: #D4832B;
+            width: calc(2 / 26 * 100%);
+        }
+
+        .workload-total {
+            font-size: 12px;
+            color: #999;
+            min-width: 40px;
+            text-align: right;
+        }
+
+        .workload-note {
+            background: rgba(43, 158, 179, 0.1);
+            border-left: 3px solid #2B9EB3;
+            padding: 12px;
+            border-radius: 4px;
+            font-size: 13px;
+            color: #ccc;
+        }
+
+        .why-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 16px;
+        }
+
+        .why-card {
+            background: #1e2a4a;
+            border: 1px solid #16213e;
+            border-radius: 8px;
+            padding: 20px;
+            border-top: 3px solid #2B9EB3;
+        }
+
+        .why-number {
+            font-size: 28px;
+            font-weight: 700;
+            color: #2B9EB3;
+            margin-bottom: 8px;
+        }
+
+        .why-title {
+            font-size: 14px;
+            font-weight: 700;
+            color: #e0e0e0;
+            margin-bottom: 12px;
+        }
+
+        .why-text {
+            font-size: 13px;
+            color: #ccc;
+            line-height: 1.6;
+        }
+
+        .northstar {
+            background: linear-gradient(135deg, rgba(200, 168, 76, 0.2), rgba(200, 168, 76, 0.05));
+            border: 2px solid #C8A84C;
+            border-radius: 8px;
+            padding: 24px;
+            text-align: center;
+            margin-top: 20px;
+        }
+
+        .northstar-label {
+            font-size: 12px;
+            font-weight: 700;
+            letter-spacing: 2px;
+            color: #C8A84C;
+            margin-bottom: 12px;
+        }
+
+        .northstar-text {
+            font-size: 16px;
+            color: #e0e0e0;
+            font-style: italic;
+            font-weight: 500;
+        }
+
+        .error-message {
+            background: rgba(200, 100, 100, 0.2);
+            border: 1px solid #c66;
+            color: #f99;
+            padding: 12px;
+            border-radius: 4px;
+            margin-bottom: 20px;
+        }
+
+        @media (max-width: 768px) {
+            .header-top {
+                flex-direction: column;
+                gap: 12px;
+            }
+
+            .header-title h1 {
+                font-size: 24px;
+            }
+
+            .tabs {
+                font-size: 11px;
+            }
+
+            .tab {
+                padding: 10px 12px;
+            }
+
+            .quests-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .premeet-container {
+                grid-template-columns: 1fr;
+            }
+
+            .milestone-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .vision-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .why-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        .hidden-select {
+            position: absolute;
+            left: -9999px;
+            opacity: 0;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <div class="header-top">
+                <div class="header-title">
+                    <h1>Quest Board: Pain Free World</h1>
+                    <p>SANAN RELIEF</p>
+                </div>
+                <div class="team-xp">
+                    <div class="team-xp-value" id="teamXp">0</div>
+                    <div class="team-xp-label">/ 2500 TEAM XP</div>
+                </div>
+                <div class="player-status">
+                    <div class="player-status-label">PLAYING AS</div>
+                    <div class="player-status-name" id="playerName">Select a founder</div>
+                </div>
+            </div>
+
+            <div class="founder-avatars" id="founderAvatars">
+                <button class="avatar-btn yousuf" data-name="Yousuf" title="Yousuf 'The Healer'">
+                    🩺
+                    <div class="online-indicator"></div>
+                </button>
+                <button class="avatar-btn kartik" data-name="Kartik" title="Kartik 'The Monk'">
+                    🧪
+                    <div class="online-indicator"></div>
+                </button>
+                <button class="avatar-btn breeze" data-name="Breeze" title="Breeze 'The Sage'">
+                    🌿
+                    <div class="online-indicator"></div>
+                </button>
+                <button class="avatar-btn gaurav" data-name="Gaurav" title="Gaurav 'The Forgemaster'">
+                    ⚙️
+                    <div class="online-indicator"></div>
+                </button>
+                <button class="avatar-btn nidhi" data-name="Nidhi" title="Nidhi 'The Architect'">
+                    🏛️
+                    <div class="online-indicator"></div>
+                </button>
+            </div>
+        </header>
+
+        <div class="tabs" id="tabsContainer">
+            <button class="tab active" data-tab="quests">4-Week Quests</button>
+            <button class="tab" data-tab="premeet">Pre-Meet Checklist</button>
+            <button class="tab" data-tab="year1map">Year 1 Map</button>
+            <button class="tab" data-tab="vision">3-Year Vision</button>
+            <button class="tab" data-tab="workload">Workload</button>
+            <button class="tab" data-tab="why">The Why</button>
+        </div>
+
+        <div class="content" id="contentContainer">
+            <!-- TAB 1: 4-WEEK QUESTS -->
+            <div class="tab-pane active" id="quests-pane">
+                <div class="week-selector" id="weekSelector">
+                    <button class="week-btn active" data-week="1">Week 1</button>
+                    <button class="week-btn" data-week="2">Week 2</button>
+                    <button class="week-btn" data-week="3">Week 3</button>
+                    <button class="week-btn" data-week="4">Week 4</button>
+                </div>
+
+                <!-- WEEK 1 -->
+                <div class="week-container active" data-week="1" id="week-1">
+                    <div class="week-header">
+                        <div class="week-title">The Founding Pact</div>
+                        <div class="week-subtitle">"Seal the covenant. Arm the forge."</div>
+                        <div class="week-progress">
+                            Week 1 Progress: <span id="week1-progress">0</span>/7 quests · <span id="week1-xp">0</span>/900 XP
+                        </div>
+                        <div class="progress-bar">
+                            <div class="progress-bar-fill" id="week1-bar" style="width: 0%"></div>
+                        </div>
+                    </div>
+
+                    <div class="quest-section">
+                        <div class="quest-section-title">Main Quests</div>
+                        <div class="quests-grid" id="week1-main"></div>
+                    </div>
+
+                    <div class="quest-section">
+                        <div class="quest-section-title">Side Quests</div>
+                        <div class="quests-grid" id="week1-side"></div>
+                    </div>
+                </div>
+
+                <!-- WEEK 2 -->
+                <div class="week-container" data-week="2" id="week-2">
+                    <div class="week-header">
+                        <div class="week-title">The First Seeds</div>
+                        <div class="week-subtitle">"Plant the practitioner network. Open the gates."</div>
+                        <div class="week-progress">
+                            Week 2 Progress: <span id="week2-progress">0</span>/7 quests · <span id="week2-xp">0</span>/900 XP
+                        </div>
+                        <div class="progress-bar">
+                            <div class="progress-bar-fill" id="week2-bar" style="width: 0%"></div>
+                        </div>
+                    </div>
+
+                    <div class="quest-section">
+                        <div class="quest-section-title">Main Quests</div>
+                        <div class="quests-grid" id="week2-main"></div>
+                    </div>
+
+                    <div class="quest-section">
+                        <div class="quest-section-title">Side Quests</div>
+                        <div class="quests-grid" id="week2-side"></div>
+                    </div>
+                </div>
+
+                <!-- WEEK 3 -->
+                <div class="week-container" data-week="3" id="week-3">
+                    <div class="week-header">
+                        <div class="week-title">The Expansion</div>
+                        <div class="week-subtitle">"First revenue. First believers. First proof."</div>
+                        <div class="week-progress">
+                            Week 3 Progress: <span id="week3-progress">0</span>/7 quests · <span id="week3-xp">0</span>/900 XP
+                        </div>
+                        <div class="progress-bar">
+                            <div class="progress-bar-fill" id="week3-bar" style="width: 0%"></div>
+                        </div>
+                    </div>
+
+                    <div class="quest-section">
+                        <div class="quest-section-title">Main Quests</div>
+                        <div class="quests-grid" id="week3-main"></div>
+                    </div>
+
+                    <div class="quest-section">
+                        <div class="quest-section-title">Side Quests</div>
+                        <div class="quests-grid" id="week3-side"></div>
+                    </div>
+                </div>
+
+                <!-- WEEK 4 -->
+                <div class="week-container" data-week="4" id="week-4">
+                    <div class="week-header">
+                        <div class="week-title">The Review & Reload</div>
+                        <div class="week-subtitle">"Measure. Learn. Prepare for the long game."</div>
+                        <div class="week-progress">
+                            Week 4 Progress: <span id="week4-progress">0</span>/7 quests · <span id="week4-xp">0</span>/900 XP
+                        </div>
+                        <div class="progress-bar">
+                            <div class="progress-bar-fill" id="week4-bar" style="width: 0%"></div>
+                        </div>
+                    </div>
+
+                    <div class="quest-section">
+                        <div class="quest-section-title">Main Quests</div>
+                        <div class="quests-grid" id="week4-main"></div>
+                    </div>
+
+                    <div class="quest-section">
+                        <div class="quest-section-title">Side Quests</div>
+                        <div class="quests-grid" id="week4-side"></div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- TAB 2: PRE-MEET CHECKLIST -->
+            <div class="tab-pane" id="premeet-pane">
+                <div class="premeet-container" id="premeetContainer"></div>
+            </div>
+
+            <!-- TAB 3: YEAR 1 MAP -->
+            <div class="tab-pane" id="year1map-pane">
+                <div class="milestone-grid" id="milestoneGrid"></div>
+            </div>
+
+            <!-- TAB 4: 3-YEAR VISION -->
+            <div class="tab-pane" id="vision-pane">
+                <div class="vision-grid" id="visionGrid"></div>
+                <div class="endgame-box">
+                    <div class="endgame-label">NORTH STAR</div>
+                    <div class="endgame-text">People are in pain and the oldest medicine on Earth was forgotten.</div>
+                </div>
+            </div>
+
+            <!-- TAB 5: WORKLOAD -->
+            <div class="tab-pane" id="workload-pane">
+                <div class="workload-container">
+                    <div class="workload-header">Hours Per Founder Per Week</div>
+                    <div class="workload-table">
+                        <div class="workload-row">
+                            <div class="workload-person">Yousuf</div>
+                            <div class="workload-bars">
+                                <div class="workload-bar-container">
+                                    <div class="workload-bar yousuf">6h</div>
+                                    <div class="workload-bar yousuf">8h</div>
+                                    <div class="workload-bar yousuf">7h</div>
+                                    <div class="workload-bar yousuf">5h</div>
+                                </div>
+                                <div class="workload-total">26h</div>
+                            </div>
+                        </div>
+                        <div class="workload-row">
+                            <div class="workload-person">Kartik</div>
+                            <div class="workload-bars">
+                                <div class="workload-bar-container">
+                                    <div class="workload-bar kartik">5h</div>
+                                    <div class="workload-bar kartik">4h</div>
+                                    <div class="workload-bar kartik">5h</div>
+                                    <div class="workload-bar kartik">4h</div>
+                                </div>
+                                <div class="workload-total">18h</div>
+                            </div>
+                        </div>
+                        <div class="workload-row">
+                            <div class="workload-person">Breeze</div>
+                            <div class="workload-bars">
+                                <div class="workload-bar-container">
+                                    <div class="workload-bar breeze">3h</div>
+                                    <div class="workload-bar breeze">3h</div>
+                                    <div class="workload-bar breeze">5h</div>
+                                    <div class="workload-bar breeze">5h</div>
+                                </div>
+                                <div class="workload-total">16h</div>
+                            </div>
+                        </div>
+                        <div class="workload-row">
+                            <div class="workload-person">Gaurav</div>
+                            <div class="workload-bars">
+                                <div class="workload-bar-container">
+                                    <div class="workload-bar gaurav">2h</div>
+                                    <div class="workload-bar gaurav">3h</div>
+                                    <div class="workload-bar gaurav">2h</div>
+                                    <div class="workload-bar gaurav">2h</div>
+                                </div>
+                                <div class="workload-total">9h</div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="workload-note">
+                        <strong>Design principle:</strong> No one exceeds 8 hrs/week. Average ~4.25 hrs/person/week, leaving founders space for recruiting, investor relations, and personal well-being.
+                    </div>
+                </div>
+            </div>
+
+            <!-- TAB 6: THE WHY -->
+            <div class="tab-pane" id="why-pane">
+                <div class="why-grid" id="whyGrid"></div>
+                <div class="northstar">
+                    <div class="northstar-label">NORTH STAR</div>
+                    <div class="northstar-text">People are in pain and the oldest medicine on Earth was forgotten.</div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Firebase Configuration
+        const firebaseConfig = {
+            apiKey: "AIzaSyCcXONoVvs4MkNGO0aJFEWO3fuduH1fZhg",
+            authDomain: "sanan-relief.firebaseapp.com",
+            databaseURL: "https://sanan-relief-default-rtdb.asia-southeast1.firebasedatabase.app",
+            projectId: "sanan-relief",
+            storageBucket: "sanan-relief.firebasestorage.app",
+            messagingSenderId: "990927923880",
+            appId: "1:990927923880:web:507705402a23f3c6d3709d"
+        };
+
+        // Initialize Firebase (will fail with placeholder values, but app structure is ready)
+        try {
+            firebase.initializeApp(firebaseConfig);
+            var database = firebase.database();
+            var isFirebaseReady = true;
+        } catch (e) {
+            console.warn("Firebase not initialized with real config. Using localStorage fallback.");
+            var database = null;
+            var isFirebaseReady = false;
+        }
+
+        // Data Structures
+        const founders = {
+            'Yousuf': { color: '#2B9EB3', class: 'yousuf', emoji: '🩺', title: 'The Healer' },
+            'Kartik': { color: '#C8A84C', class: 'kartik', emoji: '🧪', title: 'The Monk' },
+            'Breeze': { color: '#3A7D44', class: 'breeze', emoji: '🌿', title: 'The Sage' },
+            'Gaurav': { color: '#D4832B', class: 'gaurav', emoji: '⚙️', title: 'The Forgemaster' },
+            'Nidhi': { color: '#9b59b6', class: 'nidhi', emoji: '🏛️', title: 'The Architect' }
+        };
+
+        const questsData = {
+            week1: {
+                main: [
+                    {
+                        title: "Sign Founders' Agreement",
+                        owners: ['Yousuf', 'Kartik', 'Breeze', 'Gaurav'],
+                        xp: 200,
+                        time: '2h call + async',
+                        location: 'REMOTE',
+                        why: 'No revenue without legal clarity. This is overdue.'
+                    },
+                    {
+                        title: "Resolve 'Clinically Tested' claim",
+                        owners: ['Kartik'],
+                        xp: 150,
+                        time: '3-4h',
+                        location: 'REMOTE',
+                        why: 'Legal exposure risk — Rs. 15/25 on risk register.'
+                    },
+                    {
+                        title: "Shopify store skeleton — products, payments, shipping",
+                        owners: ['Yousuf'],
+                        xp: 100,
+                        time: '5-6h',
+                        location: 'REMOTE',
+                        why: 'Revenue is literally blocked until this is live.'
+                    }
+                ],
+                side: [
+                    {
+                        title: "Confirm 60-day rolling inventory at Indore facility",
+                        owners: ['Gaurav'],
+                        xp: 50,
+                        time: '2h',
+                        location: 'ON-SITE',
+                        why: "Can't sell what you can't ship."
+                    },
+                    {
+                        title: "Draft practitioner outreach script + WhatsApp template",
+                        owners: ['Breeze'],
+                        xp: 50,
+                        time: '2-3h',
+                        location: 'REMOTE',
+                        why: 'Week 2 seeding needs ammo ready now.'
+                    }
+                ]
+            },
+            week2: {
+                main: [
+                    {
+                        title: "Shopify store GO LIVE — test order, payment, fulfilment",
+                        owners: ['Yousuf'],
+                        xp: 200,
+                        time: '3-4h',
+                        location: 'REMOTE',
+                        why: 'Day 1 of revenue capability.'
+                    },
+                    {
+                        title: "Seed first 30 BAMS practitioners (Bangalore + Delhi)",
+                        owners: ['Yousuf', 'Breeze'],
+                        xp: 200,
+                        time: '4-5h',
+                        location: 'REMOTE',
+                        why: 'Practitioner channel = 22.9x LTV:CAC.'
+                    },
+                    {
+                        title: "GoAffPro affiliate programme configured + live",
+                        owners: ['Kartik'],
+                        xp: 100,
+                        time: '3h',
+                        location: 'REMOTE',
+                        why: 'Affiliates sell while you sleep.'
+                    }
+                ],
+                side: [
+                    {
+                        title: "First batch QC certificates + batch traceability doc",
+                        owners: ['Gaurav'],
+                        xp: 50,
+                        time: '2-3h',
+                        location: 'ON-SITE',
+                        why: 'Practitioners need proof.'
+                    },
+                    {
+                        title: "WhatsApp Business community group — seed 20 members",
+                        owners: ['Breeze'],
+                        xp: 50,
+                        time: '2h',
+                        location: 'REMOTE',
+                        why: 'Community = retention.'
+                    }
+                ]
+            },
+            week3: {
+                main: [
+                    {
+                        title: "First 10 real orders through Shopify",
+                        owners: ['Yousuf'],
+                        xp: 200,
+                        time: 'Ongoing',
+                        location: 'REMOTE',
+                        why: 'Proof of concept. Real money in.'
+                    },
+                    {
+                        title: "Contact 3 institutional targets (Pallium India, IAPC, Sports Physio)",
+                        owners: ['Yousuf', 'Kartik'],
+                        xp: 200,
+                        time: '3-4h',
+                        location: 'REMOTE',
+                        why: 'B2B institutional = 80x+ LTV:CAC.'
+                    },
+                    {
+                        title: "Content pipeline — 8 posts (pain education, Vijaya science)",
+                        owners: ['Breeze'],
+                        xp: 150,
+                        time: '4-5h',
+                        location: 'REMOTE',
+                        why: 'De-stigmatisation starts with education.'
+                    }
+                ],
+                side: [
+                    {
+                        title: "Ops Manager job description finalised + posted",
+                        owners: ['Kartik'],
+                        xp: 100,
+                        time: '2h',
+                        location: 'REMOTE',
+                        why: 'The org buckles without this hire.'
+                    },
+                    {
+                        title: "Shiprocket fulfilment test — 5 dummy shipments",
+                        owners: ['Gaurav'],
+                        xp: 50,
+                        time: '2h',
+                        location: 'ON-SITE',
+                        why: 'Delivery failures kill trust.'
+                    }
+                ]
+            },
+            week4: {
+                main: [
+                    {
+                        title: "Sprint 1 Review — all founders, 90-min call",
+                        owners: ['Yousuf', 'Kartik', 'Breeze', 'Gaurav'],
+                        xp: 200,
+                        time: '90min',
+                        location: 'REMOTE',
+                        why: 'Course-correct before Month 2.'
+                    },
+                    {
+                        title: "Practitioner reorder tracking — who reordered, who ghosted?",
+                        owners: ['Yousuf'],
+                        xp: 150,
+                        time: '2h',
+                        location: 'REMOTE',
+                        why: 'Reorder rate < 20% by Month 4 = emergency.'
+                    },
+                    {
+                        title: "SEO foundation — 5 blog posts drafted",
+                        owners: ['Breeze', 'Kartik'],
+                        xp: 150,
+                        time: '4-5h',
+                        location: 'REMOTE',
+                        why: 'SEO is a 3-6 month play.'
+                    }
+                ],
+                side: [
+                    {
+                        title: "Financial tracker — actual vs projected, burn rate",
+                        owners: ['Kartik'],
+                        xp: 100,
+                        time: '2h',
+                        location: 'REMOTE',
+                        why: 'Burn > Rs. 2.5L/month without revenue = red flag.'
+                    },
+                    {
+                        title: "Second production batch authorised",
+                        owners: ['Gaurav'],
+                        xp: 100,
+                        time: '2h',
+                        location: 'ON-SITE',
+                        why: "Don't stockout. Don't overstock."
+                    }
+                ]
+            }
+        };
+
+        const premeetData = {
+            'kartik': {
+                deadline: 'by April 20',
+                items: [
+                    'Fill all Founders\' Agreement placeholders (equity, revenue thresholds, jurisdiction)',
+                    'Corporate structure 1-pager (Mehta Ayurveda → Hemp Herbals → Sanan Relief)',
+                    'Roles & Responsibilities draft RACI matrix for all 5 people',
+                    'Financial snapshot (cash, burn, break-even, Year 1 target)',
+                    'Compliance checklist (AYUSH licence, excise renewal)'
+                ]
+            },
+            'yousuf': {
+                deadline: 'by April 20',
+                items: [
+                    '"Why Sanan Relief Exists" — 1 page, his voice, patient story',
+                    'Vision & Mission — 2-3 draft versions',
+                    'Brand Dos & Don\'ts raw list'
+                ]
+            },
+            'breeze': {
+                deadline: 'by April 20',
+                items: [
+                    'Brand Philosophy 1-pager',
+                    'De-Stigmatisation Framework (4 pillars with scenarios)',
+                    '3 Content Personas (BAMS Practitioner, Suffering Elder, Active Professional)',
+                    'Note on Nidhi\'s potential brand/community role'
+                ]
+            },
+            'gaurav': {
+                deadline: 'by April 22',
+                items: [
+                    'Facility briefing (capacity, batch sizes, lead times, COGS)',
+                    'Nidhi\'s current involvement mapping in both entities'
+                ]
+            },
+            'nidhi': {
+                deadline: 'by April 22 (optional)',
+                items: [
+                    'Short note on her preferred role and involvement level'
+                ]
+            },
+            'everyone': {
+                deadline: 'before April 25',
+                items: [
+                    'Read complete Founders\' Agreement',
+                    'Read the Ten Commandments',
+                    'Have equity split position ready',
+                    'Travel + accommodation confirmed',
+                    'WhatsApp group "Sanan Founders — Indore 25" live'
+                ]
+            }
+        };
+
+        const milestonesData = [
+            {
+                label: 'Q1',
+                class: 'q1',
+                color: '#2B9EB3',
+                title: 'The Awakening',
+                level: 'Lv.5',
+                revenue: 'Rs. 2.75L',
+                items: ['200 practitioners', 'Shopify live', 'break-even']
+            },
+            {
+                label: 'Q2',
+                class: 'q2',
+                color: '#C8A84C',
+                title: 'The Gathering',
+                level: 'Lv.15',
+                revenue: 'Rs. 8.80L',
+                items: ['500 practitioners', 'D2C subscriptions', 'AYURYOG EXPO']
+            },
+            {
+                label: 'Q3',
+                class: 'q3',
+                color: '#3A7D44',
+                title: 'The Surge',
+                level: 'Lv.25',
+                revenue: 'Rs. 15.70L',
+                items: ['Marketplace live', 'SEO building', '2nd institutional']
+            },
+            {
+                label: 'Q4',
+                class: 'q4',
+                color: '#D4832B',
+                title: 'The Foundation',
+                level: 'Lv.40',
+                revenue: 'Rs. 24.70L',
+                items: ['1000+ practitioners', '200+ subscribers', 'Year 1 total ~Rs. 52L']
+            }
+        ];
+
+        const visionData = [
+            {
+                year: 'Year 1',
+                class: 'year1',
+                color: '#2B9EB3',
+                title: 'Category Creator',
+                revenue: 'Rs. 52L',
+                level: 'Level 40',
+                unlocks: [
+                    'Revenue engine validated',
+                    'Practitioner flywheel spinning',
+                    'De-stigmatisation begun',
+                    'Team of 8-10'
+                ]
+            },
+            {
+                year: 'Year 2',
+                class: 'year2',
+                color: '#C8A84C',
+                title: 'National Leader',
+                revenue: 'Rs. 2.55 Cr',
+                level: 'Level 70',
+                unlocks: [
+                    '2000+ practitioners in 5 cities',
+                    'Sports franchise partnership',
+                    'UK D2C pilot',
+                    'Pharmacy chain listing',
+                    '3 institutional contracts'
+                ]
+            },
+            {
+                year: 'Year 3',
+                class: 'year3',
+                color: '#D4832B',
+                title: 'Global Healer',
+                revenue: 'Rs. 6.45 Cr',
+                level: 'Level 100',
+                unlocks: [
+                    'Quick commerce',
+                    'UAE distribution MOU',
+                    'Pharmacy chains in 5+ cities',
+                    'Rs. 10 Cr ARR',
+                    'Category-defining clinical study'
+                ]
+            }
+        ];
+
+        const whyData = [
+            {
+                number: '1',
+                title: 'Founders\' Agreement FIRST',
+                text: 'Legal clarity before work — no ambiguity on equity, governance, or exit. Prevents founder conflict at Month 3 when things get hard.'
+            },
+            {
+                number: '2',
+                title: 'Shopify before anything else',
+                text: 'Revenue is literally blocked without a store. Every day without this is a lost sales opportunity, and it anchors Week 2 practitioner outreach.'
+            },
+            {
+                number: '3',
+                title: 'Practitioners before D2C ads',
+                text: 'Practitioner channel = 22.9x LTV:CAC. D2C ads = 6.5x. Wrong channel = wasted burn. Build the flywheel first.'
+            },
+            {
+                number: '4',
+                title: 'Institutional outreach in Week 3',
+                text: 'B2B sales cycles run 6-9 months. Plant the seeds now so Month 10+ has deals closing. Early outreach = late revenue.'
+            },
+            {
+                number: '5',
+                title: 'Content & SEO from Week 3',
+                text: 'De-stigmatisation is a 3-6 month play. Start writing now so that Month 4+ Google ranks you for "pain relief", "cannabis medicine".'
+            },
+            {
+                number: '6',
+                title: 'Ops Manager hiring in Week 3',
+                text: 'Founders should do founder work (strategy, fundraising, partnerships). Operational grunt work kills founder focus. Hire early.'
+            },
+            {
+                number: '7',
+                title: 'Sprint Review in Week 4',
+                text: 'Measure before Month 2. If reorder rate is 5% instead of 20%, you need to know now and pivot. Course-correct early, not at Month 3.'
+            }
+        ];
+
+        // Current Player
+        let currentPlayer = localStorage.getItem('currentPlayer') || null;
+
+        // Initialize app
+        function init() {
+            setupAvatars();
+            renderWeekQuests();
+            renderPremeetChecklist();
+            renderMilestones();
+            renderVision();
+            renderWhy();
+            setupTabs();
+            syncPresence();
+            loadAllData();
+            updateTeamXP();
+        }
+
+        function setupAvatars() {
+            const avatarContainer = document.getElementById('founderAvatars');
+            const buttons = avatarContainer.querySelectorAll('.avatar-btn');
+
+            buttons.forEach(btn => {
+                btn.addEventListener('click', () => {
+                    selectPlayer(btn.dataset.name);
+                });
+            });
+
+            if (currentPlayer) {
+                const selectedBtn = avatarContainer.querySelector(`[data-name="${currentPlayer}"]`);
+                if (selectedBtn) {
+                    selectedBtn.classList.add('selected');
+                    document.getElementById('playerName').textContent = currentPlayer;
+                }
+            }
+        }
+
+        function selectPlayer(name) {
+            currentPlayer = name;
+            localStorage.setItem('currentPlayer', name);
+
+            const buttons = document.querySelectorAll('.avatar-btn');
+            buttons.forEach(btn => btn.classList.remove('selected'));
+
+            document.querySelector(`[data-name="${name}"]`).classList.add('selected');
+            document.getElementById('playerName').textContent = name;
+
+            syncPresence();
+        }
+
+        function syncPresence() {
+            if (!currentPlayer || !isFirebaseReady) return;
+
+            const presenceRef = database.ref(`presence/${currentPlayer}`);
+            presenceRef.set({
+                online: true,
+                lastSeen: firebase.database.ServerValue.TIMESTAMP
+            });
+
+            presenceRef.onDisconnect().set({
+                online: false,
+                lastSeen: firebase.database.ServerValue.TIMESTAMP
+            });
+
+            // Listen to presence changes
+            database.ref('presence').on('value', (snapshot) => {
+                const presenceData = snapshot.val() || {};
+                updateOnlineIndicators(presenceData);
+            });
+        }
+
+        function updateOnlineIndicators(presenceData) {
+            const avatarButtons = document.querySelectorAll('.avatar-btn');
+            avatarButtons.forEach(btn => {
+                const name = btn.dataset.name;
+                const indicator = btn.querySelector('.online-indicator');
+                if (presenceData[name] && presenceData[name].online) {
+                    indicator.classList.add('online');
+                } else {
+                    indicator.classList.remove('online');
+                }
+            });
+        }
+
+        function renderWeekQuests() {
+            for (let week = 1; week <= 4; week++) {
+                const mainContainer = document.getElementById(`week${week}-main`);
+                const sideContainer = document.getElementById(`week${week}-side`);
+                const data = questsData[`week${week}`];
+
+                mainContainer.innerHTML = '';
+                sideContainer.innerHTML = '';
+
+                data.main.forEach((quest, idx) => {
+                    mainContainer.appendChild(createQuestCard(quest, 'main', `week${week}`, idx));
+                });
+
+                data.side.forEach((quest, idx) => {
+                    sideContainer.appendChild(createQuestCard(quest, 'side', `week${week}`, idx + data.main.length));
+                });
+            }
+        }
+
+        function createQuestCard(quest, type, week, taskIdx) {
+            const card = document.createElement('div');
+            card.className = 'quest-card';
+            card.id = `quest-${week}-${taskIdx}`;
+
+            const ownerClass = quest.owners.length === 1
+                ? `owner-${quest.owners[0].toLowerCase()}`
+                : 'owner-multi';
+            const ownerText = quest.owners.length > 1
+                ? quest.owners.join(' + ')
+                : quest.owners[0];
+
+            const locationClass = quest.location === 'REMOTE' ? 'remote' : '';
+
+            card.innerHTML = `
+                <div class="quest-header">
+                    <input type="checkbox" class="quest-checkbox" data-week="${week}" data-task="${taskIdx}">
+                    <div class="quest-info">
+                        <div class="quest-badges">
+                            <div class="badge badge-${type === 'main' ? 'main' : 'side'}">
+                                ${type === 'main' ? 'MAIN QUEST' : 'SIDE QUEST'}
+                            </div>
+                            <div class="badge badge-xp">+${quest.xp} XP</div>
+                        </div>
+                        <div class="quest-title">${quest.title}</div>
+                        <div class="quest-meta">
+                            <div class="meta-item">
+                                <span class="owner-badge ${ownerClass}">${ownerText}</span>
+                            </div>
+                            <div class="meta-item">
+                                <span class="location-tag ${locationClass}">${quest.location}</span>
+                                <span style="color: #999;">•</span>
+                                <span>${quest.time}</span>
+                            </div>
+                        </div>
+                        <div class="quest-why">
+                            <div class="quest-why-label">Why:</div>
+                            <div>${quest.why}</div>
+                        </div>
+                    </div>
+                </div>
+                <div class="completion-status" style="display: none;"></div>
+            `;
+
+            const checkbox = card.querySelector('.quest-checkbox');
+            checkbox.addEventListener('change', () => {
+                updateQuestCompletion(week, taskIdx, checkbox.checked);
+            });
+
+            return card;
+        }
+
+        function updateQuestCompletion(week, taskIdx, isChecked) {
+            const card = document.getElementById(`quest-${week}-${taskIdx}`);
+            const statusDiv = card.querySelector('.completion-status');
+
+            if (isChecked && currentPlayer) {
+                card.classList.add('completed');
+                statusDiv.style.display = 'block';
+                const now = new Date().toLocaleString();
+                statusDiv.textContent = `✓ Completed by ${currentPlayer} · ${now}`;
+
+                if (isFirebaseReady) {
+                    database.ref(`quests/week${week}/task${taskIdx}`).set({
+                        completed: true,
+                        completedBy: currentPlayer,
+                        completedAt: firebase.database.ServerValue.TIMESTAMP
+                    });
+                }
+            } else {
+                card.classList.remove('completed');
+                statusDiv.style.display = 'none';
+
+                if (isFirebaseReady) {
+                    database.ref(`quests/week${week}/task${taskIdx}`).set({
+                        completed: false
+                    });
+                }
+            }
+
+            updateWeekProgress(week);
+            updateTeamXP();
+        }
+
+        function updateWeekProgress(week) {
+            const data = questsData[`week${week}`];
+            const totalQuests = data.main.length + data.side.length;
+            const totalXP = data.main.reduce((sum, q) => sum + q.xp, 0) +
+                           data.side.reduce((sum, q) => sum + q.xp, 0);
+
+            let completedCount = 0;
+            let completedXP = 0;
+
+            for (let i = 0; i < totalQuests; i++) {
+                const checkbox = document.querySelector(`[data-week="${week}"][data-task="${i}"]`);
+                if (checkbox && checkbox.checked) {
+                    completedCount++;
+                    const questData = i < data.main.length ? data.main[i] : data.side[i - data.main.length];
+                    completedXP += questData.xp;
+                }
+            }
+
+            document.getElementById(`week${week}-progress`).textContent = completedCount;
+            document.getElementById(`week${week}-xp`).textContent = completedXP;
+
+            const percentage = (completedCount / totalQuests) * 100;
+            document.getElementById(`week${week}-bar`).style.width = percentage + '%';
+        }
+
+        function updateTeamXP() {
+            let totalXP = 0;
+
+            for (let week = 1; week <= 4; week++) {
+                const data = questsData[`week${week}`];
+                const allQuests = [...data.main, ...data.side];
+
+                allQuests.forEach((quest, idx) => {
+                    const checkbox = document.querySelector(`[data-week="${week}"][data-task="${idx}"]`);
+                    if (checkbox && checkbox.checked) {
+                        totalXP += quest.xp;
+                    }
+                });
+            }
+
+            document.getElementById('teamXp').textContent = totalXP;
+        }
+
+        function renderPremeetChecklist() {
+            const container = document.getElementById('premeetContainer');
+            container.innerHTML = '';
+
+            Object.keys(premeetData).forEach(personKey => {
+                const personData = premeetData[personKey];
+                const personName = personKey.charAt(0).toUpperCase() + personKey.slice(1).toUpperCase();
+
+                const card = document.createElement('div');
+                card.className = 'person-card';
+
+                const itemsHTML = personData.items.map((item, idx) => `
+                    <div class="checklist-item" id="premeet-${personKey}-${idx}">
+                        <input type="checkbox" id="premeet-check-${personKey}-${idx}" class="premeet-checkbox"
+                               data-person="${personKey}" data-task="${idx}">
+                        <label for="premeet-check-${personKey}-${idx}" class="checklist-label">${item}</label>
+                    </div>
+                `).join('');
+
+                card.innerHTML = `
+                    <div class="person-header">${personName}</div>
+                    <div class="person-deadline">${personData.deadline}</div>
+                    <div class="checklist-items">${itemsHTML}</div>
+                    <div class="person-progress">
+                        <span id="progress-${personKey}">0</span> / ${personData.items.length} done
+                    </div>
+                `;
+
+                card.querySelectorAll('.premeet-checkbox').forEach(checkbox => {
+                    checkbox.addEventListener('change', () => {
+                        updatePremeetCompletion(personKey);
+                    });
+                });
+
+                container.appendChild(card);
+            });
+        }
+
+        function updatePremeetCompletion(personKey) {
+            const items = premeetData[personKey].items;
+            let completed = 0;
+
+            for (let i = 0; i < items.length; i++) {
+                const checkbox = document.getElementById(`premeet-check-${personKey}-${i}`);
+                const itemDiv = document.getElementById(`premeet-${personKey}-${i}`);
+
+                if (checkbox.checked) {
+                    completed++;
+                    itemDiv.classList.add('completed');
+
+                    if (isFirebaseReady) {
+                        database.ref(`premeet/${personKey}/task${i}`).set({ completed: true });
+                    }
+                } else {
+                    itemDiv.classList.remove('completed');
+
+                    if (isFirebaseReady) {
+                        database.ref(`premeet/${personKey}/task${i}`).set({ completed: false });
+                    }
+                }
+            }
+
+            document.getElementById(`progress-${personKey}`).textContent = completed;
+        }
+
+        function renderMilestones() {
+            const grid = document.getElementById('milestoneGrid');
+            grid.innerHTML = '';
+
+            milestonesData.forEach(milestone => {
+                const card = document.createElement('div');
+                card.className = `milestone-card ${milestone.class}`;
+
+                const itemsHTML = milestone.items.map(item =>
+                    `<div class="milestone-item">• ${item}</div>`
+                ).join('');
+
+                card.innerHTML = `
+                    <div class="milestone-label ${milestone.class}">${milestone.label}</div>
+                    <div class="milestone-title">${milestone.title}</div>
+                    <div class="milestone-level">${milestone.level}</div>
+                    <div class="milestone-revenue ${milestone.class}">${milestone.revenue}</div>
+                    <div class="milestone-progress">
+                        <div class="progress-bar">
+                            <div class="progress-bar-fill" style="width: 75%; background: ${milestone.color};"></div>
+                        </div>
+                    </div>
+                    <div class="milestone-items">${itemsHTML}</div>
+                `;
+
+                grid.appendChild(card);
+            });
+        }
+
+        function renderVision() {
+            const grid = document.getElementById('visionGrid');
+            grid.innerHTML = '';
+
+            visionData.forEach(vision => {
+                const card = document.createElement('div');
+                card.className = `vision-card ${vision.class}`;
+
+                const unlocksHTML = vision.unlocks.map(unlock =>
+                    `<div class="unlock-chip ${vision.class}">✓ ${unlock}</div>`
+                ).join('');
+
+                card.innerHTML = `
+                    <div class="vision-year ${vision.class}">MILESTONE</div>
+                    <div class="vision-title">${vision.title}</div>
+                    <div class="vision-revenue ${vision.class}">${vision.revenue}</div>
+                    <div class="vision-level">${vision.level}</div>
+                    <div class="vision-progress">
+                        <div class="progress-bar">
+                            <div class="progress-bar-fill" style="width: 60%; background: ${vision.color};"></div>
+                        </div>
+                    </div>
+                    <div class="vision-unlocks">${unlocksHTML}</div>
+                `;
+
+                grid.appendChild(card);
+            });
+        }
+
+        function renderWhy() {
+            const grid = document.getElementById('whyGrid');
+            grid.innerHTML = '';
+
+            whyData.forEach(why => {
+                const card = document.createElement('div');
+                card.className = 'why-card';
+
+                card.innerHTML = `
+                    <div class="why-number">${why.number}</div>
+                    <div class="why-title">${why.title}</div>
+                    <div class="why-text">${why.text}</div>
+                `;
+
+                grid.appendChild(card);
+            });
+        }
+
+        function setupTabs() {
+            const tabButtons = document.querySelectorAll('.tab');
+            const tabPanes = document.querySelectorAll('.tab-pane');
+
+            tabButtons.forEach(btn => {
+                btn.addEventListener('click', () => {
+                    const tabName = btn.dataset.tab;
+
+                    tabButtons.forEach(b => b.classList.remove('active'));
+                    tabPanes.forEach(pane => pane.classList.remove('active'));
+
+                    btn.classList.add('active');
+                    document.getElementById(`${tabName}-pane`).classList.add('active');
+                });
+            });
+        }
+
+        function setupWeekSelector() {
+            const weekBtns = document.querySelectorAll('.week-btn');
+            const weekContainers = document.querySelectorAll('.week-container');
+
+            weekBtns.forEach(btn => {
+                btn.addEventListener('click', () => {
+                    const week = btn.dataset.week;
+
+                    weekBtns.forEach(b => b.classList.remove('active'));
+                    weekContainers.forEach(container => container.classList.remove('active'));
+
+                    btn.classList.add('active');
+                    document.querySelector(`[data-week="${week}"]`).classList.add('active');
+                });
+            });
+        }
+
+        function loadAllData() {
+            if (!isFirebaseReady) return;
+
+            // Load quests
+            database.ref('quests').on('value', (snapshot) => {
+                const data = snapshot.val() || {};
+                for (let week = 1; week <= 4; week++) {
+                    if (data[`week${week}`]) {
+                        Object.keys(data[`week${week}`]).forEach(taskKey => {
+                            const taskNum = parseInt(taskKey.replace('task', ''));
+                            const isCompleted = data[`week${week}`][taskKey].completed;
+                            const checkbox = document.querySelector(`[data-week="${week}"][data-task="${taskNum}"]`);
+                            if (checkbox) {
+                                checkbox.checked = isCompleted;
+                                const card = document.getElementById(`quest-${week}-${taskNum}`);
+                                if (isCompleted) {
+                                    card.classList.add('completed');
+                                    const statusDiv = card.querySelector('.completion-status');
+                                    statusDiv.style.display = 'block';
+                                    const completedBy = data[`week${week}`][taskKey].completedBy || 'Unknown';
+                                    statusDiv.textContent = `✓ Completed by ${completedBy}`;
+                                }
+                            }
+                        });
+                    }
+                }
+                for (let week = 1; week <= 4; week++) {
+                    updateWeekProgress(week);
+                }
+                updateTeamXP();
+            });
+
+            // Load premeet
+            database.ref('premeet').on('value', (snapshot) => {
+                const data = snapshot.val() || {};
+                Object.keys(premeetData).forEach(personKey => {
+                    if (data[personKey]) {
+                        Object.keys(data[personKey]).forEach(taskKey => {
+                            const taskNum = parseInt(taskKey.replace('task', ''));
+                            const checkbox = document.getElementById(`premeet-check-${personKey}-${taskNum}`);
+                            if (checkbox) {
+                                checkbox.checked = data[personKey][taskKey].completed;
+                            }
+                        });
+                    }
+                    updatePremeetCompletion(personKey);
+                });
+            });
+        }
+
+        // Start app
+        document.addEventListener('DOMContentLoaded', () => {
+            init();
+            setupWeekSelector();
+        });
+    </script>
+</body>
+</html>
